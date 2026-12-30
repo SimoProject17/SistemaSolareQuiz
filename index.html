@@ -1,13 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Missione Spazio - Sistema Solare Interattivo</title>
 
     <!-- PWA Meta Tags & Inline SVG Icons -->
     <meta name="theme-color" content="#0b1120">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Missione Spazio">
@@ -26,11 +26,15 @@
             --accent-gold: #fbbf24;
         }
 
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-space);
             color: #f8fafc;
-            overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
         }
 
@@ -238,15 +242,15 @@
 
     <!-- FIXED HEADER -->
     <header class="fixed top-0 left-0 right-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-cyan-500/25">
-        <div class="max-w-5xl mx-auto px-4 py-2.5">
-            <div class="flex items-center justify-between gap-3">
+        <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5">
+            <div class="flex items-center justify-between gap-2 sm:gap-3">
                 <!-- Title + Editable Name -->
-                <div class="flex items-center gap-2.5">
+                <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
                     <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 text-lg shrink-0">
                         🚀
                     </div>
-                    <div>
-                        <h1 class="font-sci text-xs sm:text-base font-bold tracking-wider text-cyan-300 leading-none">MISSIONE SPAZIO</h1>
+                    <div class="min-w-0">
+                        <h1 class="font-sci text-xs sm:text-base font-bold tracking-wider text-cyan-300 leading-none truncate">MISSIONE SPAZIO</h1>
                         <div class="flex items-center gap-1.5 text-[11px] text-slate-300 mt-1">
                             <span class="hidden sm:inline">Esploratore:</span>
                             <input id="header-name-input" type="text" maxlength="20" value="Leonardo" oninput="updateExplorerName(this.value)" placeholder="Tuo nome"
@@ -285,7 +289,7 @@
     </header>
 
     <!-- MAIN CONTENT -->
-    <main class="max-w-5xl mx-auto px-4 pt-24 md:pt-4 space-y-6">
+    <main class="max-w-5xl mx-auto px-3.5 sm:px-4 pt-24 md:pt-4 space-y-6">
 
         <!-- ============================================== -->
         <!-- TAB 1: ESPLORA (SISTEMA SOLARE + ENCICLOPEDIA) -->
@@ -908,10 +912,10 @@
             bestScore: 0,
             highestTier: 0,
             selectedPlanetId: 'terra',
-            completedTopics: {} // { sole: true, ... }
+            completedTopics: {}
         };
 
-        let topicProgress = {}; // temporary answers per topic mini-quiz
+        let topicProgress = {};
 
         function getPodiumTier(score) {
             if (score >= PODIUM_GOLD) return 3;
@@ -992,7 +996,6 @@
                 hLabel.textContent = `Bronzo: ${PODIUM_BRONZE - state.score} PT`;
             }
 
-            // Update completed topics badges
             const doneCount = Object.keys(state.completedTopics || {}).length;
             const counter = document.getElementById('enc-completed-counter');
             if (counter) counter.textContent = `Completati: ${doneCount} / 7`;
@@ -1787,19 +1790,15 @@
         }
 
         /* ======================================================
-           9. PWA: MANIFEST DINAMICO, SERVICE WORKER & INSTALL BANNER
+           9. PWA: MANIFEST, SERVICE WORKER & INSTALL BANNER
         ====================================================== */
         let deferredPrompt = null;
 
-        const pwaIconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b1120'/%3E%3Cstop offset='100%25' stop-color='%231e1b4b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='42' fill='url(%23g)'/%3E%3Ccircle cx='42' cy='40' r='3.5' fill='%23ffffff' opacity='0.85'/%3E%3Ccircle cx='146' cy='48' r='3' fill='%2322d3ee' opacity='0.9'/%3E%3Ccircle cx='38' cy='144' r='3' fill='%23fbbf24' opacity='0.85'/%3E%3Ctext x='96' y='126' font-size='96' text-anchor='middle'%3E%F0%9F%9A%80%3C/text%3E%3C/svg%3E";
-
         function initPWA() {
-            // 1. Register real Service Worker file (required for 1-click install on Chrome/Android)
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             }
 
-            // 2. Install Prompt Listener
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 deferredPrompt = e;
@@ -1812,7 +1811,6 @@
                 showToast('🚀 Missione Spazio installata con successo!');
             });
 
-            // 3. Show fallback/iOS banner on startup if not standalone and not dismissed
             const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
             const dismissed = sessionStorage.getItem('pwa_banner_dismissed') === '1';
 
@@ -1882,9 +1880,6 @@
             const banner = document.getElementById('pwa-install-banner');
             if (banner) banner.classList.add('hidden');
             sessionStorage.setItem('pwa_banner_dismissed', '1');
-            if (!silent) {
-                // Banner closed for this session
-            }
         }
 
         window.onload = function () {
@@ -1902,4 +1897,3 @@
     </script>
 </body>
 </html>
-```
