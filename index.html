@@ -233,6 +233,20 @@
             50% { transform: scale(1.12); filter: drop-shadow(0 0 28px rgba(251, 191, 36, 1)); }
         }
         .trophy-pulse { animation: pulseGold 1.4s infinite ease-in-out; }
+    
+        /* Mobile readability & desktop-mode-on-phone guard */
+        @media (max-width: 900px) {
+            html { font-size: 18px; }
+            body { padding-top: 6.8rem !important; padding-bottom: 5.5rem !important; }
+            header nav.md\:flex { display: none !important; }
+            nav.md\:hidden { display: flex !important; }
+            .sci-card p, .sci-card li { font-size: 1.02rem !important; line-height: 1.55 !important; }
+            .sci-card h2 { font-size: 1.35rem !important; }
+            .sci-card h3 { font-size: 1.18rem !important; }
+        }
+        body.font-xl { font-size: 1.12rem; }
+        body.font-xl .sci-card p, body.font-xl .sci-card li { font-size: 1.15rem !important; }
+
     </style>
 </head>
 <body class="pb-24 md:pb-12 md:pt-28">
@@ -271,6 +285,8 @@
                 <!-- Total Score Badge -->
                 <div class="flex items-center gap-1.5 bg-slate-900 border border-amber-400/50 rounded-full px-3 py-1 text-xs font-sci font-bold text-amber-300 shrink-0 shadow">
                     <span id="header-medal">⭐</span>
+                    <button onclick="cycleFontScale(-1)" title="Riduci testo" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 text-xs font-bold">A-</button>
+                    <button onclick="cycleFontScale(1)" title="Ingrandisci testo" class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 text-xs font-bold">A+</button>
                     <span id="header-score">0</span>
                     <span class="text-[10px] text-slate-400">PT</span>
                 </div>
@@ -1880,6 +1896,15 @@
             const banner = document.getElementById('pwa-install-banner');
             if (banner) banner.classList.add('hidden');
             sessionStorage.setItem('pwa_banner_dismissed', '1');
+        }
+
+        
+        let fontScaleStep = 0;
+        function cycleFontScale(delta) {
+            fontScaleStep = Math.max(-1, Math.min(2, fontScaleStep + delta));
+            const basePx = 16 + fontScaleStep * 2;
+            document.documentElement.style.fontSize = basePx + 'px';
+            showToast('Dimensione testo: ' + basePx + 'px');
         }
 
         window.onload = function () {
